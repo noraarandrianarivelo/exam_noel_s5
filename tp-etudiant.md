@@ -166,12 +166,14 @@ Avant de coder, complétez ce tableau à la main :
 
 | Période 1 | Période 2 | Chevauchement ? |
 |---|---|---|
-| 10 → 14 janvier | 14 → 16 janvier | |
-| 10 → 14 janvier | 13 → 15 janvier | |
-| 10 → 20 janvier | 12 → 13 janvier | |
-| 10 → 12 janvier | 10 → 12 janvier | |
+| 10 → 14 janvier | 14 → 16 janvier | Non |
+| 10 → 14 janvier | 13 → 15 janvier | Oui |
+| 10 → 20 janvier | 12 → 13 janvier | Oui |
+| 10 → 12 janvier | 10 → 12 janvier | Oui |
 
 **Question 1.** Quelle condition unique, avec deux comparaisons, couvre les quatre cas ? Un dessin de deux segments sur une droite aide beaucoup.
+
+-> arrivée1 < départ2  ET  départ1 > arrivée2
 
 ## Jeux d'essai
 
@@ -196,6 +198,7 @@ Réglez la « date du jour (simulation) » sur **2026-12-18**.
 | Vanille | 8 → 10 mars 2027 | 2 / 0 | Accepté (arrivée le jour de la réouverture) |
 
 **Question 2 (à noter dans `NOTES.md`).** Pourquoi la disponibilité doit-elle accepter une arrivée le jour d'un départ ? Donnez un exemple de la vie réelle.
+-> Un départ le jour même d’une nouvelle arrivée ne crée pas de chevauchement car le premier client libère le bungalow le matin, puis le suivant peut s’y installer après le ménage. Par exemple, le client A part le 16 janvier et le client B arrive le 16 janvier.
 
 ---
 
@@ -238,8 +241,13 @@ Date du jour simulée : **2026-12-18**, sauf indication. Les clients inconnus (a
 **Séjour minimal** (Vanille, inconnu) : 24 → 27 décembre 2027 : refus (5 nuits minimum) ; 14 → 16 juillet 2027 : refus (3 nuits minimum, la nuit du 15 est de haute saison) ; 20 → 23 décembre 2027 : accepté.
 
 **Question 3.** Dans l'exemple C, la remise de fidélité est écartée. Dans l'exemple E, elle n'existe pas du tout. Expliquez la différence entre « non cumulable » (R10) et « non applicable » (R9).
+-> Dans l’exemple C, la remise de fidélité est **applicable**, mais elle est moins avantageuse que la remise de durée or ici R10 interdit de cumuler les deux, donc on garde seulement la remise de durée, la plus élevée.
+
+Dans l’exemple E, le séjour du client comprend une nuit de haute saison. Selon R9, la remise de fidélité **ne s’applique pas du tout**, même si le client y aurait droit autrement.
 
 **Question 4.** Dans l'exemple F, la taxe est de 28 000 Ar pour 14 nuits. Pourquoi ?
+-> Parce que seul les 7 premieres nuits est taxes, et seul les adultes.
+donc 2.000 ar * 7 nuits * 2 adultes = 28.000ar
 
 ---
 
@@ -280,12 +288,26 @@ Autres essais :
 - Séjours terminés (R9) : un séjour annulé ou futur ne compte pas.
 
 **Question 5.** Une arrivée le 14 juillet 2027 (saison moyenne) et une arrivée le 15 juillet 2027 (haute saison), annulées 13 jours avant, ont des pénalités différentes (30 % et 70 %). Pourquoi ?
+-> Les seuils de pénalité sont doublés si la nuit d'arrivée est en haute saison. Pour une arrivée le 14 juillet, 13 jours avant correspond au palier normal de 7 à 13 jours : 30 %. Pour une arrivée le 15 juillet, la nuit d'arrivée est en haute saison et 13 jours correspond au palier doublé de 4 à 13 jours : 70 %. Seule la saison de la nuit d'arrivée compte.
 
 **Question 6.** Pourquoi supprimer la ligne (`DELETE`) serait une erreur pour la gérante ? Citez deux informations perdues.
+-> Un `DELETE` ferait perdre l'historique de la réservation (client, dates et statut) ainsi que les informations financières de l'annulation (pénalité et remboursement). La suppression logique conserve ces informations pour le suivi de la gérante.
 
 **Question 7.** Entre « vérifier la disponibilité » et « insérer », deux clients peuvent se croiser. Dessinez la séquence d'événements qui produit une double réservation, puis expliquez en quoi `BEGIN IMMEDIATE` l'empêche.
+-> Sans verrou, les deux demandes peuvent vérifier la même période avant qu'une insertion ait lieu :
 
----
+```text
+Connexion A                 Connexion B
+-----------                 -----------
+vérifie : disponible
+                            vérifie : disponible
+insère la réservation
+                            insère la réservation
+Résultat : deux réservations confirmées qui se chevauchent
+```
+
+Avec `BEGIN IMMEDIATE`, A prend le verrou d'écriture avant de vérifier la disponibilité. B ne peut pas démarrer sa transaction d'écriture pendant qu'A détient ce verrou : elle attend ou reçoit `SQLITE_BUSY`. A vérifie, insère puis fait `COMMIT`. Si B retente ensuite, son contrôle de disponibilité voit la réservation d'A et refuse la seconde insertion.
+
 
 # 6. Bonus
 
