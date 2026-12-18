@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** à renseigner
+**Nom et prénom :** ANDRIAMANANTSOA Rado Mickael
 **Numéro étudiant :** ETU4310
-**Binôme avec :** à renseigner
+**Binôme avec :** RANDRIANARIVELO Mahatsangy Aaron (ETU3886)
 
 ## Mode d'emploi
 
@@ -28,8 +28,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 |02c614a | tout marche normalement mais peut mieux expliquer | |
+| 2 |96a980d |tres bon raisonnement et efficacité | |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
