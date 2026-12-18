@@ -5,7 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\CalculDevis;
 use Bungalows\Disponibilite;
+use Bungalows\Dates;
+use Bungalows\TarificationNuits;
 use Bungalows\ValidationSejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -58,18 +61,18 @@ Flight::route('POST /devis', function (): void {
     $saisie = demande();
     $jour = jourDuFormulaire();
     $db = Base::ouvrir();
-    $bungalow = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+    $bungalow = $db->prepare('SELECT capacite, prix_base FROM bungalow WHERE id = :id');
     $bungalow->execute(['id' => $saisie['id_bungalow']]);
-    $capacite = $bungalow->fetchColumn();
+    $infosBungalow = $bungalow->fetch();
 
     $erreursDates = ValidationSejour::verifierDates($saisie['arrivee'], $saisie['depart'], $jour);
     $erreurs = $erreursDates;
     if ($erreursDates === []) {
-        if ($capacite !== false) {
+        if ($infosBungalow !== false) {
             $erreurs = array_merge($erreurs, ValidationSejour::verifierVoyageurs(
                 $saisie['adultes'],
                 $saisie['enfants'],
-                (int) $capacite
+                (int) $infosBungalow['capacite']
             ));
         } else {
             $erreurs[] = 'Le bungalow sélectionné est introuvable.';
@@ -77,21 +80,60 @@ Flight::route('POST /devis', function (): void {
 
         $erreurs = array_merge($erreurs, ValidationSejour::verifierDuree($saisie['arrivee'], $saisie['depart']));
 
-        // R2 ne s'applique qu'après validation complète de la demande.
-        if ($erreurs === [] && !Disponibilite::estDisponible(
-            $db,
-            $saisie['id_bungalow'],
-            $saisie['arrivee'],
-            $saisie['depart']
-        )) {
-            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+        // R2 et R7 ne s'appliquent qu'après validation complète des règles R1, R3 et R4.
+        if ($erreurs === []) {
+            if (!Disponibilite::estDisponible(
+                $db,
+                $saisie['id_bungalow'],
+                $saisie['arrivee'],
+                $saisie['depart']
+            )) {
+                $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+            }
+
+            // Les deux contrôles sont effectués, afin de pouvoir cumuler leurs refus.
+            $nuits = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+            $erreurs = array_merge($erreurs, ValidationSejour::verifierSejourMinimal($nuits));
         }
+    }
+
+    $resultat = ['erreurs' => $erreurs, 'lignes' => []];
+    if ($erreurs === []) {
+        $tarification = TarificationNuits::calculerTarification(
+            $saisie['arrivee'],
+            $saisie['depart'],
+            (int) $infosBungalow['prix_base']
+        );
+        $devis = CalculDevis::calculerDevis($db, $saisie, $tarification, $jour);
+        $remise = $devis['remise'];
+        $texteRemise = $remise['type'] === 'aucune'
+            ? 'aucune'
+            : $remise['type'] . ' ' . $remise['pourcentage'] . ' % : '
+                . number_format($remise['montant'], 0, ',', ' ') . ' Ar';
+
+        $resultat = [
+            'erreurs' => [],
+            'lignes' => [
+                ['Nombre de nuits', $devis['nuits'] . ' nuits'],
+                ['Sous-total', $devis['sous_total']],
+                ['Remise', $texteRemise],
+                ['Net', $devis['net']],
+                ['Taxe de séjour (payée sur place)', $devis['taxe']],
+                ['Total', $devis['total']],
+                ['Acompte', $devis['acompte']],
+            ],
+            'detail' => array_map(
+                static fn (array $ligne): array => [$ligne['date'], $ligne['prix']],
+                $devis['detail']
+            ),
+            'reservable' => true,
+        ];
     }
 
     page([
         'saisie' => $saisie,
         'jour' => $jour,
-        'resultat' => ['erreurs' => $erreurs, 'lignes' => $erreurs === [] ? [['Validation', 'Demande acceptable']] : []],
+        'resultat' => $resultat,
     ]);
 });
 
