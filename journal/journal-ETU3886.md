@@ -18,9 +18,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 11h44 | 1 | Contrôle de disponibilité (R2) : comptage SQL des réservations confirmées et des fermetures, avec bornes de séjour et ID facultatif à ignorer | 02c614a | reservation deja confirmee = refus | aucune |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 11h44 | 1 | Contrôle de disponibilité (R2) : comptage SQL des réservations confirmées et des fermetures, avec bornes de séjour et ID facultatif à ignorer | `02c614a` | reservation deja confirmee = refus | aucune |
+| 2 | 18/12 12h45 | 2 | Remise de longue durée (R8) selon le nombre de nuits | `1345473` | Non renseigné | 0 %, 10 % ou 15 % selon la durée |
+| 2 | 18/12 12h48 | 2 | Remise de fidélité (R9) : normalisation du courriel, comptage des séjours terminés et exclusion en haute saison | À compléter après commit | Non exécuté | `Fidelite.php` est créé, tâche non commitée |
 
 ## Relectures croisées
 
