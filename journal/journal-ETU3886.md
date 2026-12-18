@@ -2,7 +2,7 @@
 
 **Nom et prénom :** RANDRIANARIVELO Mahatsangy Aaron
 **Numéro étudiant :** ETU3886
-**Binôme avec :** RANDRIANARIVELO Mahatsangy Aaron (ETU3886)
+**Binôme avec :** ANDRIAMANANTSOA Rado Michaël  (ETU4310)
 
 ## Mode d'emploi
 
@@ -23,8 +23,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 12h53 | 2 | Remise de fidélité (R9) : normalisation du courriel, comptage des séjours terminés et exclusion en haute saison | `484a1f6` | aucune | `Fidelite.php` est créé |
 | 4 | 18/12 12h58 | 2 | Choix de la remise (R10) : garder le pourcentage le plus élevé et privilégier la durée en cas d'égalité | `cbd9626` | aucune | Les montants des deux remises sont arrondis avant le choix |
 | 5 | 18/12 13h01 | 2 | Calcul de la taxe de séjour (R11) : 2 000 Ar par adulte sur les sept premières nuits maximum | `394bdd3` | aucune | Les enfants sont exonérés et la taxe reste hors remise |
-| 6 | 18/12 13h04 | 2 | Calcul de l'acompte (R12) : 30 % du net arrondis au millier supérieur, ou net entier si l'arrivée est dans moins de 7 jours | À compléter après commit | Non exécuté | Acompte plafonné au net et calculé hors taxe |
-| 7 | 18/12 14h04 | 2 | Intégration du devis complet (R7 à R12) dans `POST /devis` |  | Calculs A-H, prix unitaires et séjours minimaux : OK | tout marche |
+| 6 | 18/12 13h04 | 2 | Calcul de l'acompte (R12) : 30 % du net arrondis au millier supérieur, ou net entier si l'arrivée est dans moins de 7 jours | `5634d09b` | Non exécuté | Acompte plafonné au net et calculé hors taxe |
+| 7 | 18/12 14h04 | 2 | Intégration du devis complet (R7 à R12) dans `POST /devis` | `96a980d` | Calculs A-H, prix unitaires et séjours minimaux : OK | tout marche |
+| 8 | 18/12 14h53 | 3 | Réservation sûre (R9, R15) : réutilisation du devis et transaction `BEGIN IMMEDIATE` avec insertion atomique | À compléter après commit | PDO simulé : commit après succès, rollback après conflit et exception |  |
 
 
 
@@ -43,5 +44,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | `33e1c9f` |
-| 2 | `niveau-2` | |
+| 2 | `niveau-2` | `f5c63b7` |
 | 3 | `niveau-3` | |
