@@ -56,4 +56,32 @@ final class ValidationSejour
 
         return [];
     }
+
+    /**
+     * R7 : vérifie le séjour minimal à partir des dates des nuits (départ exclu).
+     * @param list<string> $nuits
+     * @return list<string>
+     */
+    public static function verifierSejourMinimal(array $nuits): array
+    {
+        $minimum = 1;
+        foreach ($nuits as $nuit) {
+            if (TarificationNuits::estHauteSaison($nuit)) {
+                $minimum = max($minimum, 3);
+            }
+
+            $jour = substr($nuit, 5);
+            if ($jour >= '12-24' || $jour <= '01-01') {
+                $minimum = 5;
+                break;
+            }
+        }
+
+        if (count($nuits) < $minimum) {
+            $unite = $minimum === 1 ? 'nuit' : 'nuits';
+            return ["Ce séjour doit comporter au moins {$minimum} {$unite}."];
+        }
+
+        return [];
+    }
 }
