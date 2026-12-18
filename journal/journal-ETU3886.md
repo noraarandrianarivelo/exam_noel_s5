@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 12h58 | 2 | Choix de la remise (R10) : garder le pourcentage le plus élevé et privilégier la durée en cas d'égalité | `cbd9626` | aucune | Les montants des deux remises sont arrondis avant le choix |
 | 5 | 18/12 13h01 | 2 | Calcul de la taxe de séjour (R11) : 2 000 Ar par adulte sur les sept premières nuits maximum | `394bdd3` | aucune | Les enfants sont exonérés et la taxe reste hors remise |
 | 6 | 18/12 13h04 | 2 | Calcul de l'acompte (R12) : 30 % du net arrondis au millier supérieur, ou net entier si l'arrivée est dans moins de 7 jours | À compléter après commit | Non exécuté | Acompte plafonné au net et calculé hors taxe |
+| 7 | 18/12 14h04 | 2 | Intégration du devis complet (R7 à R12) dans `POST /devis` |  | Calculs A-H, prix unitaires et séjours minimaux : OK | tout marche |
 
 
 
@@ -33,14 +34,14 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | f58d122 | tout marche bien | |
-| 2 | | | |
+| 1 | `f58d122` | tout marche bien | |
+| 2 | `80452e0`| aucune remarque | |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | `33e1c9f` |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |

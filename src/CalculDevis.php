@@ -3,13 +3,10 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 final class CalculDevis
 {
-    /**
-     * R8 : remise de durée appliquée au sous-total des nuits.
-     *
-     * @return array{type:string,pourcentage:int,montant:int}
-     */
     public static function calculerRemiseDuree(int $nuits, int $sousTotal): array
     {
         if ($nuits < 0 || $sousTotal < 0) {
@@ -22,8 +19,7 @@ final class CalculDevis
             default => 0,
         };
 
-        // Arrondi à l'ariary le plus proche, avec 0,5 vers le haut.
-        $montant = intdiv($sousTotal * $pourcentage + 50, 100);
+        $montant = self::montantRemise($sousTotal, $pourcentage);
 
         return [
             'type' => 'longue durée',
@@ -32,14 +28,27 @@ final class CalculDevis
         ];
     }
 
-    /**
-     * R10 : retient la meilleure remise ; en cas d'égalité, la remise de durée gagne.
-     * Les deux montants doivent déjà être calculés sur le même sous-total et arrondis à l'ariary.
-     *
-     * @param array{type:string,pourcentage:int,montant:int} $remiseDuree
-     * @param array{type:string,pourcentage:int,montant:int} $remiseFidelite
-     * @return array{type:string,pourcentage:int,montant:int}
-     */
+    public static function calculerRemiseFidelite(
+        PDO $db,
+        string $email,
+        string $dateJour,
+        bool $hauteSaison,
+        int $sousTotal
+    ): array {
+        if ($sousTotal < 0) {
+            throw new \InvalidArgumentException('Le sous-total doit être positif ou nul.');
+        }
+
+        $sejoursTermines = Fidelite::compterSejoursTermines($db, $email, $dateJour);
+        $pourcentage = Fidelite::calculerPourcentage($sejoursTermines, $hauteSaison);
+
+        return [
+            'type' => 'fidélité',
+            'pourcentage' => $pourcentage,
+            'montant' => self::montantRemise($sousTotal, $pourcentage),
+        ];
+    }
+
     public static function choisirRemise(array $remiseDuree, array $remiseFidelite): array
     {
         if ($remiseDuree['pourcentage'] >= $remiseFidelite['pourcentage']) {
@@ -75,5 +84,45 @@ final class CalculDevis
         $acompte = intdiv($net * 30 + 99_999, 100_000) * 1_000;
 
         return min($acompte, $net);
+    }
+
+    public static function calculerDevis(PDO $db, array $donnees, array $tarification, string $dateJour): array
+    {
+        $nuits = $tarification['nuits'];
+        $sousTotal = $tarification['sous_total'];
+        $hauteSaison = $tarification['nuits_haute_saison'] > 0;
+
+        $remiseDuree = self::calculerRemiseDuree($nuits, $sousTotal);
+        $remiseFidelite = self::calculerRemiseFidelite(
+            $db,
+            $donnees['email'],
+            $dateJour,
+            $hauteSaison,
+            $sousTotal
+        );
+        $remise = self::choisirRemise($remiseDuree, $remiseFidelite);
+        if ($remise['pourcentage'] === 0) {
+            $remise['type'] = 'aucune';
+        }
+
+        $net = $sousTotal - $remise['montant'];
+        $taxe = self::calculerTaxe($donnees['adultes'], $nuits);
+
+        return [
+            'nuits' => $nuits,
+            'sous_total' => $sousTotal,
+            'remise' => $remise,
+            'net' => $net,
+            'taxe' => $taxe,
+            'total' => $net + $taxe,
+            'acompte' => self::calculerAcompte($net, $donnees['arrivee'], $dateJour),
+            'detail' => $tarification['detail'],
+        ];
+    }
+
+    /** Arrondi d'un pourcentage de montant à l'ariary le plus proche (0,5 vers le haut). */
+    private static function montantRemise(int $sousTotal, int $pourcentage): int
+    {
+        return intdiv($sousTotal * $pourcentage + 50, 100);
     }
 }
