@@ -57,4 +57,23 @@ final class CalculDevis
 
         return $adultes * min($nuits, 7) * 2_000;
     }
+
+    public static function calculerAcompte(int $net, string $arrivee, string $dateJour): int
+    {
+        if ($net < 0) {
+            throw new \InvalidArgumentException('Le net doit être positif ou nul.');
+        }
+        if (Dates::lire($arrivee) === null || Dates::lire($dateJour) === null) {
+            throw new \InvalidArgumentException('Les dates doivent être valides au format AAAA-MM-JJ.');
+        }
+
+        if (Dates::ecartJours($dateJour, $arrivee) < 7) {
+            return $net;
+        }
+
+        // 30 % arrondis au millier supérieur, en arithmétique entière.
+        $acompte = intdiv($net * 30 + 99_999, 100_000) * 1_000;
+
+        return min($acompte, $net);
+    }
 }
