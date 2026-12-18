@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Disponibilite;
 use Bungalows\ValidationSejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -75,6 +76,16 @@ Flight::route('POST /devis', function (): void {
         }
 
         $erreurs = array_merge($erreurs, ValidationSejour::verifierDuree($saisie['arrivee'], $saisie['depart']));
+
+        // R2 ne s'applique qu'après validation complète de la demande.
+        if ($erreurs === [] && !Disponibilite::estDisponible(
+            $db,
+            $saisie['id_bungalow'],
+            $saisie['arrivee'],
+            $saisie['depart']
+        )) {
+            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+        }
     }
 
     page([
