@@ -18,9 +18,14 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 11h44 | 1 | Contrôle de disponibilité (R2) : comptage SQL des réservations confirmées et des fermetures, avec bornes de séjour et ID facultatif à ignorer | 02c614a | reservation deja confirmee = refus | aucune |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 11h44 | 1 | Contrôle de disponibilité (R2) : comptage SQL des réservations confirmées et des fermetures, avec bornes de séjour et ID facultatif à ignorer | `02c614a` | reservation deja confirmee = refus | aucune |
+| 2 | 18/12 12h45 | 2 | Remise de longue durée (R8) selon le nombre de nuits | `1345473` | aucune | 0 %, 10 % ou 15 % selon la durée |
+| 3 | 18/12 12h53 | 2 | Remise de fidélité (R9) : normalisation du courriel, comptage des séjours terminés et exclusion en haute saison | `484a1f6` | aucune | `Fidelite.php` est créé |
+| 4 | 18/12 12h58 | 2 | Choix de la remise (R10) : garder le pourcentage le plus élevé et privilégier la durée en cas d'égalité | `cbd9626` | aucune | Les montants des deux remises sont arrondis avant le choix |
+| 5 | 18/12 13h01 | 2 | Calcul de la taxe de séjour (R11) : 2 000 Ar par adulte sur les sept premières nuits maximum | `394bdd3` | aucune | Les enfants sont exonérés et la taxe reste hors remise |
+| 6 | 18/12 13h04 | 2 | Calcul de l'acompte (R12) : 30 % du net arrondis au millier supérieur, ou net entier si l'arrivée est dans moins de 7 jours | À compléter après commit | Non exécuté | Acompte plafonné au net et calculé hors taxe |
+
+
 
 ## Relectures croisées
 
