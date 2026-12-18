@@ -31,4 +31,21 @@ final class CalculDevis
             'montant' => $montant,
         ];
     }
+
+    /**
+     * R10 : retient la meilleure remise ; en cas d'égalité, la remise de durée gagne.
+     * Les deux montants doivent déjà être calculés sur le même sous-total et arrondis à l'ariary.
+     *
+     * @param array{type:string,pourcentage:int,montant:int} $remiseDuree
+     * @param array{type:string,pourcentage:int,montant:int} $remiseFidelite
+     * @return array{type:string,pourcentage:int,montant:int}
+     */
+    public static function choisirRemise(array $remiseDuree, array $remiseFidelite): array
+    {
+        if ($remiseDuree['pourcentage'] >= $remiseFidelite['pourcentage']) {
+            return $remiseDuree;
+        }
+
+        return $remiseFidelite;
+    }
 }
