@@ -2,7 +2,7 @@
 
 **Nom et prénom :** RANDRIANARIVELO Mahatsangy Aaron
 **Numéro étudiant :** ETU3886
-**Binôme avec :** RANDRIANARIVELO Mahatsangy Aaron (ETU3886)
+**Binôme avec :** ANDRIAMANANTSOA Rado Michaël  (ETU4310)
 
 ## Règle
 

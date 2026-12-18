@@ -9,6 +9,7 @@ use Bungalows\Annulation;
 use Bungalows\CalculDevis;
 use Bungalows\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Reservation;
 use Bungalows\TarificationNuits;
 use Bungalows\ValidationSejour;
 
@@ -138,7 +139,50 @@ Flight::route('POST /devis', function (): void {
     ]);
 });
 
-//   POST /reserver       enregistre la réservation
+Flight::route('POST /reserver', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+
+    try {
+        $resultat = Reservation::reserver(Base::ouvrir(), $saisie, $jour);
+
+        if ($resultat['erreurs'] !== []) {
+            page([
+                'saisie' => $saisie,
+                'jour' => $jour,
+                'resultat' => ['erreurs' => $resultat['erreurs'], 'lignes' => []],
+            ]);
+            return;
+        }
+
+        $devis = $resultat['devis'];
+        page([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'message' => [
+                'type' => 'ok',
+                'texte' => sprintf(
+                    'Réservation n°%d confirmée. Net : %s Ar ; taxe à payer sur place : %s Ar ; acompte versé : %s Ar.',
+                    $resultat['id'],
+                    number_format($devis['net'], 0, ',', ' '),
+                    number_format($devis['taxe'], 0, ',', ' '),
+                    number_format($devis['acompte'], 0, ',', ' ')
+                ),
+            ],
+        ]);
+    } catch (\Throwable $e) {
+        error_log('Échec de réservation : ' . $e->getMessage());
+        page([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'message' => [
+                'type' => 'erreur',
+                'texte' => 'La réservation n’a pas pu être enregistrée. Réessaie dans un instant.',
+            ],
+        ]);
+    }
+});
+
 Flight::route('POST /annuler/@id', function (string $id): void {
     $jour = jourDuFormulaire();
 
