@@ -26,7 +26,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 6 | 18/12 13h04 | 2 | Calcul de l'acompte (R12) : 30 % du net arrondis au millier supérieur, ou net entier si l'arrivée est dans moins de 7 jours | `5634d09b` | Non exécuté | Acompte plafonné au net et calculé hors taxe |
 | 7 | 18/12 14h04 | 2 | Intégration du devis complet (R7 à R12) dans `POST /devis` | `96a980d` | Calculs A-H, prix unitaires et séjours minimaux : OK | tout marche |
 | 8 | 18/12 14h53 | 3 | Réservation sûre (R9, R15) : réutilisation du devis et transaction `BEGIN IMMEDIATE` avec insertion atomique | `f0976e0` | PDO simulé : commit après succès, rollback après conflit et exception |  |
-| 9 | 18/12 15h09 | 3 | Preuve de concurrence (B9) : script avec deux connexions SQLite et scénarios avec/sans `BEGIN IMMEDIATE` | À compléter après commit | Syntaxe vérifiée | Base temporaire utilisée pour ne pas modifier la base de l'application |
+| 9 | 18/12 15h09 | 3 | Preuve de concurrence (B9) : script avec deux connexions SQLite et scénarios avec/sans `BEGIN IMMEDIATE` | `2d64306` | Syntaxe vérifiée | Base temporaire utilisée pour ne pas modifier la base de l'application |
+| 10 | 18/12 15h28 | 3 | Test annulation et reservation complete | `2d64306` | Jeux d'essais annulation et reservation dans tp-etudiant.md | |
 
 
 
@@ -38,7 +39,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | `f58d122` | tout marche bien | |
 | 2 | `80452e0`| aucune remarque | |
-| 3 | `be67fe0` | | |
+| 3 | `be67fe0` | rien a dire | |
 
 ## Étiquettes de fin de niveau posées par moi
 
@@ -46,4 +47,4 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|
 | 1 | `niveau-1` | `33e1c9f` |
 | 2 | `niveau-2` | `f5c63b7` |
-| 3 | `niveau-3` | |
+| 3 | `niveau-3` | `` |
