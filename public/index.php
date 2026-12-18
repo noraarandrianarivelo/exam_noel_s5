@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Disponibilite;
+use Bungalows\ValidationSejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -52,8 +54,47 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('POST /devis', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+    $bungalow = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+    $bungalow->execute(['id' => $saisie['id_bungalow']]);
+    $capacite = $bungalow->fetchColumn();
+
+    $erreursDates = ValidationSejour::verifierDates($saisie['arrivee'], $saisie['depart'], $jour);
+    $erreurs = $erreursDates;
+    if ($erreursDates === []) {
+        if ($capacite !== false) {
+            $erreurs = array_merge($erreurs, ValidationSejour::verifierVoyageurs(
+                $saisie['adultes'],
+                $saisie['enfants'],
+                (int) $capacite
+            ));
+        } else {
+            $erreurs[] = 'Le bungalow sélectionné est introuvable.';
+        }
+
+        $erreurs = array_merge($erreurs, ValidationSejour::verifierDuree($saisie['arrivee'], $saisie['depart']));
+
+        // R2 ne s'applique qu'après validation complète de la demande.
+        if ($erreurs === [] && !Disponibilite::estDisponible(
+            $db,
+            $saisie['id_bungalow'],
+            $saisie['arrivee'],
+            $saisie['depart']
+        )) {
+            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+        }
+    }
+
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => ['erreurs' => $erreurs, 'lignes' => $erreurs === [] ? [['Validation', 'Demande acceptable']] : []],
+    ]);
+});
+
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
