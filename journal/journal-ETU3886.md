@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 12h45 | 2 | Remise de longue durée (R8) selon le nombre de nuits | `1345473` | aucune | 0 %, 10 % ou 15 % selon la durée |
 | 3 | 18/12 12h53 | 2 | Remise de fidélité (R9) : normalisation du courriel, comptage des séjours terminés et exclusion en haute saison | `484a1f6` | aucune | `Fidelite.php` est créé |
 | 4 | 18/12 12h58 | 2 | Choix de la remise (R10) : garder le pourcentage le plus élevé et privilégier la durée en cas d'égalité | À compléter après commit | Non exécuté | Les montants des deux remises sont arrondis avant le choix |
+| 5 | 18/12 12h59 | 2 | Calcul de la taxe de séjour (R11) : 2 000 Ar par adulte sur les sept premières nuits maximum | À compléter après commit | Non exécuté | Les enfants sont exonérés et la taxe reste hors remise |
 
 
 

@@ -48,4 +48,13 @@ final class CalculDevis
 
         return $remiseFidelite;
     }
+
+    public static function calculerTaxe(int $adultes, int $nuits): int
+    {
+        if ($adultes < 0 || $nuits < 0) {
+            throw new \InvalidArgumentException('Le nombre d’adultes et de nuits doit être positif ou nul.');
+        }
+
+        return $adultes * min($nuits, 7) * 2_000;
+    }
 }
