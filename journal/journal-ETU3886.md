@@ -18,7 +18,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
+| 1 | 18/12 11h44 | 1 | Contrôle de disponibilité (R2) : comptage SQL des réservations confirmées et des fermetures, avec bornes de séjour et ID facultatif à ignorer | 02c614a | reservation deja confirmee = refus | aucune |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
@@ -28,7 +28,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | f58d122 | tout marche bien | |
 | 2 | | | |
 | 3 | | | |
 

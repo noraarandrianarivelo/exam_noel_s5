@@ -33,10 +33,14 @@ final class ValidationSejour
             $erreurs[] = 'Il faut au moins un adulte.';
         }
 
-        $placesNecessaires = $adultes + intdiv($enfants + 1, 2);
-        if ($placesNecessaires > $capacite) {
-            $erreurs[] = 'La capacité du bungalow est dépassée : ' . $placesNecessaires
-                . ' places nécessaires pour ' . $capacite . ' disponibles.';
+        if ($enfants < 0) {
+            $erreurs[] = 'Le nombre d’enfants ne peut pas être négatif.';
+        } else {
+            $placesNecessaires = $adultes + intdiv($enfants + 1, 2);
+            if ($placesNecessaires > $capacite) {
+                $erreurs[] = 'La capacité du bungalow est dépassée : ' . $placesNecessaires
+                    . ' places nécessaires pour ' . $capacite . ' disponibles.';
+            }
         }
 
         return $erreurs;
