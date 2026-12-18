@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Annulation;
 use Bungalows\CalculDevis;
 use Bungalows\Disponibilite;
 use Bungalows\Dates;
@@ -138,6 +139,27 @@ Flight::route('POST /devis', function (): void {
 });
 
 //   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function (string $id): void {
+    $jour = jourDuFormulaire();
+
+    try {
+        $annulation = Annulation::annuler(Base::ouvrir(), (int) $id, $jour);
+        $message = [
+            'type' => 'ok',
+            'texte' => sprintf(
+                'Réservation %d annulée : pénalité %s Ar (%d %%); remboursement %s Ar; reste dû %s Ar.',
+                $annulation['id'],
+                number_format($annulation['penalite'], 0, ',', ' '),
+                $annulation['pourcentage'],
+                number_format($annulation['remboursement'], 0, ',', ' '),
+                number_format($annulation['reste_du'], 0, ',', ' ')
+            ),
+        ];
+    } catch (\RuntimeException $e) {
+        $message = ['type' => 'erreur', 'texte' => $e->getMessage()];
+    }
+
+    page(['jour' => $jour, 'message' => $message]);
+});
 
 Flight::start();
